@@ -18,7 +18,7 @@ class PaginationData extends Pagination {
     }
 }
 
-export async function select_pagination(table, filter, condition, value, order, limit, offset) {
+export async function select_all_pagination(table, filter, condition, value, order, limit, offset) {
     return db.select()
         .from(table)
         .where(
@@ -41,6 +41,12 @@ export async function select_pagination(table, filter, condition, value, order, 
         )
         .limit(limit)
         .offset(offset);
+}
+
+export async function select_all_by_column(table, column, value) {
+    return db.select()
+        .from(table)
+        .where(column ? eq(table[column], value) : undefined);
 }
 
 export async function select(table, id) {
@@ -118,7 +124,7 @@ export async function exist_by_id(table, id) {
     });
 }
 
-export async function exist_by_column_value(table, column, value) {
+export async function exist_by_column(table, column, value) {
     return await db.select().from(table).where(eq(table[column], value)).then((data) => {
         let dataExists = false;
         if(Array.isArray(data) && data.length > 0) {

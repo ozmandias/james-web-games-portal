@@ -1,19 +1,10 @@
 import express, { request } from "express";
 import { data } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, select, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
 
 let data_router;
 const router = express.Router();
-
-class Data {
-    constructor(distributionId, url, file, type) {
-        this.distributionId = distributionId;
-        this.url = url;
-        this.file = file;
-        this.type = type;
-    }
-}
 
 router.get("/", async (request, response) => {
     const limit = await request.params.size || 10;
@@ -52,7 +43,7 @@ export default data_router = router;
 /* --------------------------------------------------------------------------------------- */
 
 export async function get_data_pagination(limit, offset) {
-    return await select_pagination(data, null, null, null, "desc", limit, offset);
+    return await select_all_pagination(data, null, null, null, "desc", limit, offset);
 }
 
 export async function get_data(id) {
@@ -69,4 +60,15 @@ export async function update_data(id, updateData) {
 
 export async function delete_data(id) {
     return await delete_and_select(data, id);
+}
+
+/* --------------------------------------------------------------------------------------- */
+
+class Data {
+    constructor(distributionId, url, file, type) {
+        this.distributionId = distributionId;
+        this.url = url;
+        this.file = file;
+        this.type = type;
+    }
 }

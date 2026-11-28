@@ -1,18 +1,10 @@
 import express, { request } from "express";
 import { releases } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, select, select_all_pagination, select_all_by_column, update_and_select } from "../../helpers/db_helpers.js";
 
 let release_router;
 const router = express.Router();
-
-class ReleaseData {
-    constructor(gameId, version, name) {
-        this.gameId = gameId;
-        this.version = version;
-        this.name = name;
-    }
-}
 
 router.get("/", async (request, response) => {
     const limit = await request.params.size || 10;
@@ -51,11 +43,15 @@ export default release_router = router;
 /* --------------------------------------------------------------------------------------- */
 
 export async function get_releases_pagination(limit, offset) {
-    return await select_pagination(releases, null, null, null, "desc", limit, offset);
+    return await select_all_pagination(releases, null, null, null, "desc", limit, offset);
 }
 
 export async function get_release(id) {
     return await select(releases, id);
+}
+
+export async function get_release_by_game(gameId) {
+    return await select_all_by_column(releases, "gameId", gameId);
 }
 
 export async function create_release(releaseData) {
@@ -68,4 +64,19 @@ export async function update_release(id, releaseData) {
 
 export async function delete_release(id) {    
     return await delete_and_select(releases, id);
+}
+
+/* --------------------------------------------------------------------------------------- */
+
+class ReleaseData {
+    constructor(gameId, version, name, distributions) {
+        this.gameId = gameId;
+        this.version = version;
+        this.name = name;
+        this.distributions = distributions;
+    }
+
+    static of(releaseDetails, distributions=[]) {
+        return new ReleaseData();
+    }
 }

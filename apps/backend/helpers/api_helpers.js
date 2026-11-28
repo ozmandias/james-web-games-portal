@@ -9,7 +9,7 @@ class API {
 class APIData extends API {
     constructor(status_code, description, data) {
         super(status_code, description);
-        this.data = data;
+        this.data = data ? data : Array.isArray(data) && data.length == 0 ? [] : {};
     }
 }
 

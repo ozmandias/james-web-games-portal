@@ -1,7 +1,7 @@
 import express from "express";
 import { users } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, select, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
 
 let user_router;
 const router = express.Router();
@@ -44,7 +44,7 @@ export default user_router = router;
 /* --------------------------------------------------------------------------------------- */
 
 export async function get_users_pagination(limit, offset) {
-    return await select_pagination(users, "active", "equal", true, "desc", limit, offset);
+    return await select_all_pagination(users, "active", "equal", true, "desc", limit, offset);
 }
 
 export async function get_user(id) {
@@ -61,4 +61,12 @@ export async function update_user(id, userData) {
 
 export async function delete_user(id) {
     return await delete_and_select(users, id);
+}
+
+/* --------------------------------------------------------------------------------------- */
+
+class UserData {
+    constructor() {
+        
+    }
 }

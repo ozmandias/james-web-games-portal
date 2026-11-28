@@ -1,21 +1,13 @@
 import express, { request } from "express";
 import { games } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, select, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { get_release_by_game } from "./releases.js";
+
+//  Default to creating one api resource url that handles multiple resources rather than multiple api resource url
 
 let game_router;
 const router = express.Router();
-
-class GameData {
-    constructor(name, description, controls,  active, images, videos) {
-        this.name = name;
-        this.description = description;
-        this.controls = controls;
-        this.active = active;
-        this.create_datetime = new Date().toISOString();
-        this.update_datetime = new Date().toISOString();
-    }
-}
 
 router.get("/", async (request, response) => {
     const limit = await request.params.size || 10;
@@ -27,7 +19,8 @@ router.get("/", async (request, response) => {
 router.get("/:id", async (request, response) => {
     const gameId = await request.params.id;
     const gameDetails = await get_game(gameId);
-    response.send(makeAPIData(gameDetails));
+    const releaseList = await get_release_by_game(gameId);
+    response.send(makeAPIData(GameData.of(gameDetails, releaseList)));
 });
 
 router.post("/", async (request, response) => {
@@ -55,7 +48,7 @@ export default game_router = router;
 /* --------------------------------------------------------------------------------------- */
 
 export async function get_games_pagination(limit, offset) {
-    return await select_pagination(games, "active", "equal", true, "desc", limit, offset);
+    return await select_all_pagination(games, "active", "equal", true, "desc", limit, offset);
 }
 
 export async function get_game(id) {
@@ -72,4 +65,30 @@ export async function update_game(id, gameData) {
 
 export async function delete_game(id) {
     return await delete_and_select(games, id);
+}
+
+/* --------------------------------------------------------------------------------------- */
+
+class GameData {
+    constructor(name, description, controls,  active, releases, create_datetime, update_datetime) {
+        this.name = name;
+        this.description = description;
+        this.controls = controls;
+        this.active = active;
+        this.releases = releases;
+        this.create_datetime = create_datetime;
+        this.update_datetime = update_datetime;
+    }
+
+    static of(gameDetails, gameResourceList=[]) {
+        return new GameData(
+            gameDetails.name,
+            gameDetails.description,
+            gameDetails.controls,
+            gameDetails.active,
+            gameResourceList,
+            gameDetails.create_datetime,
+            gameDetails.update_datetime
+        );
+    }
 }

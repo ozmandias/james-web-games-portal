@@ -1,20 +1,10 @@
 import express, { request } from "express";
 import { distributions } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, select, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
 
 let distribution_router;
 const router = express.Router();
-
-class DistributionData {
-    constructor(releaseId, platform, runtime, distributionMode, dataMode) {
-        this.releaseId = releaseId;
-        this.platform = platform;
-        this.runtime = runtime;
-        this.distributionMode = distributionMode;
-        this.dataMode = dataMode;
-    }
-}
 
 router.get("/", async (request, response) => {
     const limit = await request.params.size || 10;
@@ -53,7 +43,7 @@ export default distribution_router = router;
 /* --------------------------------------------------------------------------------------- */
 
 export async function get_distributions_pagination(limit, offset) {
-    return await select_pagination(distributions, null, null, null, "desc", limit, offset);
+    return await select_all_pagination(distributions, null, null, null, "desc", limit, offset);
 }
 
 export async function get_distribution(id) {
@@ -70,4 +60,21 @@ export async function update_distribution(id, distributionData) {
 
 export async function delete_distribution(id) {    
     return await delete_and_select(distributions, id);
+}
+
+/* --------------------------------------------------------------------------------------- */
+
+class DistributionData {
+    constructor(releaseId, platform, runtime, distributionMode, dataMode, data) {
+        this.releaseId = releaseId;
+        this.platform = platform;
+        this.runtime = runtime;
+        this.distributionMode = distributionMode;
+        this.dataMode = dataMode;
+        this.data = data;
+    }
+
+    static of(distributionDetails, dataList=[]) {
+        return new DistributionData();
+    }
 }
