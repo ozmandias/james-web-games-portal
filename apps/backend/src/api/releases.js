@@ -46,10 +46,6 @@ export async function get_releases_pagination(limit, offset) {
     return await select_all_pagination(releases, null, null, null, "desc", limit, offset);
 }
 
-export async function get_releases_and_distributions(limit, offset) {
-    
-}
-
 export async function get_release(id) {
     return await select(releases, id);
 }
@@ -72,6 +68,13 @@ export async function delete_release(id) {
 
 /* --------------------------------------------------------------------------------------- */
 
+export async function get_releases_and_distributions(limit, offset) {
+    
+}
+
+/* --------------------------------------------------------------------------------------- */
+
+// for creating/updating release
 export class ReleaseData {
     constructor(id, gameId, version, name, distributions) {
         this.id = id;

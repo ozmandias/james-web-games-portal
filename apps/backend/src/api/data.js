@@ -64,6 +64,9 @@ export async function delete_data(id) {
 
 /* --------------------------------------------------------------------------------------- */
 
+/* --------------------------------------------------------------------------------------- */
+
+// for creating/updating data
 export class Data {
     constructor(id, distributionId, url, file, type) {
         this.id = id;

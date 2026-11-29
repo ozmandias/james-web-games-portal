@@ -46,10 +46,6 @@ export async function get_distributions_pagination(limit, offset) {
     return await select_all_pagination(distributions, null, null, null, "desc", limit, offset);
 }
 
-export async function get_distributions_and_data(limit, offset) {
-
-}
-
 export async function get_distribution(id) {
     return await select(distributions, id);
 }
@@ -68,6 +64,13 @@ export async function delete_distribution(id) {
 
 /* --------------------------------------------------------------------------------------- */
 
+export async function get_distributions_and_data(limit, offset) {
+
+}
+
+/* --------------------------------------------------------------------------------------- */
+
+// for creating/updating distribution
 export class DistributionData {
     constructor(id, releaseId, platform, runtime, distributionMode, dataMode, data) {
         this.id = id;

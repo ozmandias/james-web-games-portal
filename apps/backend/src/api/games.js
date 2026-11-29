@@ -23,16 +23,16 @@ router.get("/:id", async (request, response) => {
 });
 
 router.post("/", async (request, response) => {
-    const gameData = await request.body;
+    const gameData = await request.body; console.log("create - gameData: ", gameData);
     const gameDetails = await create_game(gameData);
-    response.send(makeAPIData(gameDetails));
+    // response.send(makeAPIData(gameDetails));
 });
 
 router.put("/:id", async (request, response) => {
     const gameId = await request.params.id;
-    const gameData = await request.body;
+    const gameData = await request.body; console.log("update - gameData: ", gameData);
     const gameDetails = await update_game(gameId, gameData);
-    response.send(makeAPIData(gameDetails));
+    // response.send(makeAPIData(gameDetails));
 });
 
 router.delete("/:id", async (request, response) => {
@@ -50,28 +50,8 @@ export async function get_games_pagination(limit, offset) {
     return await select_all_pagination(games, "active", "equal", true, "desc", limit, offset);
 }
 
-export async function get_games_releases_distributions_data(limit, offset) {
-    return await db.query.games.findMany({
-        with: {
-            releases: {
-                with: {
-                    distributions: {
-                        with: {
-                            data: true
-                        }
-                    }
-                }
-            }
-        }
-    });
-}
-
 export async function get_game(id) {
     return await select(games, id);
-}
-
-export async function get_game_releases_distributions_data(id) {
-
 }
 
 export async function create_game(gameData) {
@@ -88,16 +68,102 @@ export async function delete_game(id) {
 
 /* --------------------------------------------------------------------------------------- */
 
+export async function get_games_releases_distributions_data(limit, offset) {
+    let games = await db.query.games.findMany({
+        with: {
+            releases: {
+                with: {
+                    distributions: {
+                        with: {
+                            data: true
+                        }
+                    }
+                }
+            }
+        }
+    });
+    return games;
+}
+
+export async function get_game_releases_distributions_data(id) {
+    let game = await db.query.games.findFirst({
+        where: {
+            id: id
+        },
+        with: {
+            releases: {
+                with: {
+                    distributions: {
+                        with: {
+                            data: true
+                        }
+                    }
+                }
+            }
+        }
+    });
+    return game;
+}
+
+export async function create_game_releases_distributions_data(gameData) {  
+    // check and create game
+    let game = await create_game({
+        id: gameData.id,
+        name: gameData.name,
+        description: gameData.description,
+        controls: gameData.controls,
+        active: gameData.active,
+        create_datetime: new Date().toISOString(),
+        update_datetime: new Date().toISOString()
+    });
+
+    // check and create release
+
+    // check and create distribution
+
+    // check and create data
+
+    return get_game_releases_distributions_data(game.id);
+}
+
+export async function update_game_releases_distributions_data(id, gameData) {
+    // check and update game
+    let game = await update_game(id, {
+        id: gameData.id,
+        name: gameData.name,
+        description: gameData.description,
+        controls: gameData.controls,
+        active: gameData.active,
+        create_datetime: gameData.create_datetime,
+        update_datetime: new Date().toISOString()
+    });
+
+    // check and update release
+
+    // check and update distribution
+
+    // check and update data
+
+    return get_game_releases_distributions_data(game.id);
+}
+
+export async function delete_game_releases_distributions_data(id) {
+
+}
+
+/* --------------------------------------------------------------------------------------- */
+
+// for creating/updating game
 export class GameData {
-    constructor(id, name, description, controls,  active, releases, create_datetime, update_datetime) {
+    constructor(id, name, description, controls,  active, create_datetime, update_datetime, releases) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.controls = controls;
         this.active = active;
-        this.releases = releases;
         this.create_datetime = create_datetime;
         this.update_datetime = update_datetime;
+        this.releases = releases;
     }
 
     static of(gameDetails, gameResourceList=[]) {
@@ -107,9 +173,9 @@ export class GameData {
             gameDetails.description,
             gameDetails.controls,
             gameDetails.active,
-            gameResourceList,
             gameDetails.create_datetime,
-            gameDetails.update_datetime
+            gameDetails.update_datetime,
+            gameResourceList
         );
     }
 }
