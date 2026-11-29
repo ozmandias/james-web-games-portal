@@ -92,7 +92,7 @@ export const tags = mysqlTable("tags", {
 // game versions
 export const releases = mysqlTable("releases", {
     id: int().primaryKey().autoincrement(),
-    version: float(),
+    version: varchar({length: 30}),
     name: varchar({length: 50}),
     gameId: int("game_id")
 });

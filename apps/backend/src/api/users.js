@@ -66,7 +66,7 @@ export async function delete_user(id) {
 /* --------------------------------------------------------------------------------------- */
 
 class UserData {
-    constructor() {
-        
+    constructor(id) {
+        this.id = id;
     }
 }

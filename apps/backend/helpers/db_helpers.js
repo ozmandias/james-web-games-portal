@@ -49,8 +49,16 @@ export async function select_all_by_column(table, column, value) {
         .where(column ? eq(table[column], value) : undefined);
 }
 
+export async function select_all_join(join_tables, join_type, join_columns, value) {
+    return;
+}
+
 export async function select(table, id) {
     return db.select().from(table).where(eq(table.id, id)).then((data) => {return data[0]});
+}
+
+export async function select_join(join_tables, join_type, join_columns, value) {
+    return;
 }
 
 export async function create_and_select(table, data) {

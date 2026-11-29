@@ -46,6 +46,10 @@ export async function get_releases_pagination(limit, offset) {
     return await select_all_pagination(releases, null, null, null, "desc", limit, offset);
 }
 
+export async function get_releases_and_distributions(limit, offset) {
+    
+}
+
 export async function get_release(id) {
     return await select(releases, id);
 }
@@ -68,15 +72,22 @@ export async function delete_release(id) {
 
 /* --------------------------------------------------------------------------------------- */
 
-class ReleaseData {
-    constructor(gameId, version, name, distributions) {
+export class ReleaseData {
+    constructor(id, gameId, version, name, distributions) {
+        this.id = id;
         this.gameId = gameId;
         this.version = version;
         this.name = name;
         this.distributions = distributions;
     }
 
-    static of(releaseDetails, distributions=[]) {
-        return new ReleaseData();
+    static of(releaseDetails, distributionList=[]) {
+        return new ReleaseData(
+            releaseDetails.id,
+            releaseDetails.gameId,
+            releaseDetails.version,
+            releaseDetails.name,
+            distributionList
+        );
     }
 }
