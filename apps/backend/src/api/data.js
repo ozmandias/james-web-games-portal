@@ -1,7 +1,7 @@
 import express, { request } from "express";
 import { data } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, select, select_all_by_column, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
 
 let data_router;
 const router = express.Router();
@@ -9,7 +9,7 @@ const router = express.Router();
 router.get("/", async (request, response) => {
     const limit = await request.params.size || 10;
     const offset = await request.params.page || 0;
-    const dataList = await get_data_pagination(limit, offset);
+    const dataList = await get_all_data_pagination(limit, offset);
     response.send(makeAPIData(dataList));
 });
 
@@ -42,8 +42,12 @@ export default data_router = router;
 
 /* --------------------------------------------------------------------------------------- */
 
-export async function get_data_pagination(limit, offset) {
+export async function get_all_data_pagination(limit, offset) {
     return await select_all_pagination(data, null, null, null, "desc", limit, offset);
+}
+
+export async function get_all_data_by_distribution(distributionId) {
+    return await select_all_by_column(data, "distributionId", distributionId);
 }
 
 export async function get_data(id) {
@@ -74,5 +78,15 @@ export class Data {
         this.url = url;
         this.file = file;
         this.type = type;
+    }
+
+    static data() {
+        return {
+            id: this.id,
+            distributionId: this.distributionId,
+            url: this.url,
+            file: this.file,
+            type: this.type
+        };
     }
 }

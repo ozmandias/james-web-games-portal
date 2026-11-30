@@ -3,6 +3,9 @@ import { games, releases, distributions, data} from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
 import { create_and_select, delete_and_select, select, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
 import db from "../db/database.js";
+import { create_release, ReleaseData, get_all_releases_by_game, update_release } from "./releases.js";
+import { create_distribution, DistributionData, get_all_distributions_by_release, update_distribution } from "./distributions.js";
+import { create_data, get_all_data_by_distribution, update_data } from "./data.js";
 
 //  Default to creating one api resource url that handles multiple resources rather than multiple api resource url
 
@@ -12,13 +15,13 @@ const router = express.Router();
 router.get("/", async (request, response) => {
     const limit = await request.params.size || 10;
     const offset = await request.params.page || 0;
-    const gameList = await get_games_releases_distributions_data(limit, offset) /*await get_games_pagination(limit, offset)*/;
+    const gameList = await get_all_games_with_releases_distributions_data(limit, offset) /*await get_all_games_pagination(limit, offset)*/;
     response.send(makeAPIData(gameList));
 });
 
 router.get("/:id", async (request, response) => {
     const gameId = await request.params.id;
-    const gameDetails = await get_game_releases_distributions_data(gameId);
+    const gameDetails = await get_game_with_releases_distributions_data(gameId);
     response.send(makeAPIData(gameDetails));
 });
 
@@ -46,7 +49,7 @@ export default game_router = router;
 
 /* --------------------------------------------------------------------------------------- */
 
-export async function get_games_pagination(limit, offset) {
+export async function get_all_games_pagination(limit, offset) {
     return await select_all_pagination(games, "active", "equal", true, "desc", limit, offset);
 }
 
@@ -68,7 +71,7 @@ export async function delete_game(id) {
 
 /* --------------------------------------------------------------------------------------- */
 
-export async function get_games_releases_distributions_data(limit, offset) {
+export async function get_all_games_with_releases_distributions_data(limit, offset) {
     let games = await db.query.games.findMany({
         with: {
             releases: {
@@ -85,7 +88,7 @@ export async function get_games_releases_distributions_data(limit, offset) {
     return games;
 }
 
-export async function get_game_releases_distributions_data(id) {
+export async function get_game_with_releases_distributions_data(id) {
     let game = await db.query.games.findFirst({
         where: {
             id: id
@@ -105,49 +108,94 @@ export async function get_game_releases_distributions_data(id) {
     return game;
 }
 
-export async function create_game_releases_distributions_data(gameData) {  
+export async function create_game_with_releases_distributions_data(gameData) {
     // check and create game
-    let game = await create_game({
-        id: gameData.id,
-        name: gameData.name,
-        description: gameData.description,
-        controls: gameData.controls,
-        active: gameData.active,
-        create_datetime: new Date().toISOString(),
-        update_datetime: new Date().toISOString()
+    let gameDetails = await create_game(gameData.data());
+
+    // check and create/update release
+    let releases = await get_all_releases_by_game(gameDetails.id);
+    gameData.releases && gameData.releases.forEach(async (releaseData) => {
+        let releaseDetails =
+            releaseData.id ?
+                await update_release(releaseData.id, releaseData.data())
+            :
+                await create_release(releaseData.data());
+        
+        // check and create/update distribution
+        let distributions = await get_all_distributions_by_release(releaseDetails.id);
+        releaseData.distributions && releaseData.distributions.forEach(async (distributionData) => {
+            let distributionDetails =
+                distributionData.id ?
+                    await update_distribution(distributionData.id, distributionData.data())
+                :
+                    await create_distribution(distributionData.data());
+
+            // check and create/update data
+            let data = await get_all_data_by_distribution(distributionDetails.id);
+            distributionData.data && distributionData.data.forEach(async (data) => {
+                let dataDetails =
+                    data.id ?
+                        await update_data(data.id, data)
+                    :
+                        await create_data(data);
+
+                data.push(dataDetails);
+            });
+            
+            distributions.push(DistributionData.of(distributionDetails, data));
+        });
+
+        releases.push(ReleaseData.of(releaseDetails, distributions));
     });
 
-    // check and create release
-
-    // check and create distribution
-
-    // check and create data
-
-    return get_game_releases_distributions_data(game.id);
+    return get_game_with_releases_distributions_data(game.id);
 }
 
-export async function update_game_releases_distributions_data(id, gameData) {
+export async function update_game_with_releases_distributions_data(id, gameData) {
     // check and update game
-    let game = await update_game(id, {
-        id: gameData.id,
-        name: gameData.name,
-        description: gameData.description,
-        controls: gameData.controls,
-        active: gameData.active,
-        create_datetime: gameData.create_datetime,
-        update_datetime: new Date().toISOString()
+    let game = await update_game(id, gameData.data());
+
+    // check and create/update release
+    let releases = await get_all_releases_by_game(game.id);
+    gameData.releases && gameData.releases.forEach(async (releaseData) => {
+        let releaseDetails =
+            releaseData.id ?
+                await update_release(releaseData.id, releaseData)
+            :
+                await create_release(releaseData);
+        
+        // check and create/update distribution
+        let distributions = await get_all_distributions_by_release(releaseDetails.id);
+        releaseData.distributions && releaseData.distributions.forEach(async (distributionData) => {
+            let distributionDetails =
+                distributionData.id ?
+                    await update_distribution(distributionData.id, distributionData)
+                :
+                    await create_distribution(distributionData);
+            
+            // check and create/update data
+            let data = await get_all_data_by_distribution(distributionDetails.id);
+            distributionData.data && distributionData.data.forEach(async (data) => {
+                let dataDetails =
+                    data.id ?
+                        await update_data(data.id, data)
+                    :
+                        await create_data(data);
+                
+                data.push(dataDetails);
+            });
+
+            
+            distributions.push(DistributionData.of(distributionDetails, data));
+        });
+        
+        releases.push(ReleaseData.of(releaseDetails, distributions));
     });
 
-    // check and update release
-
-    // check and update distribution
-
-    // check and update data
-
-    return get_game_releases_distributions_data(game.id);
+    return get_game_with_releases_distributions_data(game.id);
 }
 
-export async function delete_game_releases_distributions_data(id) {
+export async function delete_game_with_releases_distributions_data(id) {
 
 }
 
@@ -177,5 +225,17 @@ export class GameData {
             gameDetails.update_datetime,
             gameResourceList
         );
+    }
+
+    static data() {
+        return {
+            id: this.id,
+            name: this.name,
+            description: this.description,
+            controls: this.controls,
+            active: this.active,
+            create_datetime: this.create_datetime,
+            update_datetime: this.update_datetime
+        };
     }
 }

@@ -1,7 +1,7 @@
 import express, { request } from "express";
 import { distributions } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, select, select_all_by_column, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
 
 let distribution_router;
 const router = express.Router();
@@ -9,7 +9,7 @@ const router = express.Router();
 router.get("/", async (request, response) => {
     const limit = await request.params.size || 10;
     const offset = await request.params.page || 0;
-    const distributionList = await get_distributions_pagination(limit, offset);
+    const distributionList = await get_all_distributions_pagination(limit, offset);
     response.send(makeAPIData(distributionList));
 });
 
@@ -42,8 +42,12 @@ export default distribution_router = router;
 
 /* --------------------------------------------------------------------------------------- */
 
-export async function get_distributions_pagination(limit, offset) {
+export async function get_all_distributions_pagination(limit, offset) {
     return await select_all_pagination(distributions, null, null, null, "desc", limit, offset);
+}
+
+export async function get_all_distributions_by_release(releaseId) {
+    return await select_all_by_column(distributions, "releaseId", releaseId);
 }
 
 export async function get_distribution(id) {
@@ -64,7 +68,7 @@ export async function delete_distribution(id) {
 
 /* --------------------------------------------------------------------------------------- */
 
-export async function get_distributions_and_data(limit, offset) {
+export async function get_all_distributions_with_data(limit, offset) {
 
 }
 
@@ -83,6 +87,25 @@ export class DistributionData {
     }
 
     static of(distributionDetails, dataList=[]) {
-        return new DistributionData();
+        return new DistributionData(
+            distributionDetails.id,
+            distributionDetails.releaseId,
+            distributionDetails.platform,
+            distributionDetails.runtime,
+            distributionDetails.distributionMode,
+            distributionDetails.dataMode,
+            dataList
+        );
+    }
+
+    static data() {
+        return {
+            id: this.id,
+            releaseId: this.releaseId,
+            platform: this.platform,
+            runtime: this.runtime,
+            distributionMode: this.distributionMode,
+            dataMode: this.dataMode
+        }
     }
 }

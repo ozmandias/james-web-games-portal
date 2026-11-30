@@ -2,6 +2,7 @@ import express, { request } from "express";
 import { releases } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
 import { create_and_select, delete_and_select, select, select_all_pagination, select_all_by_column, update_and_select } from "../../helpers/db_helpers.js";
+import { version } from "react";
 
 let release_router;
 const router = express.Router();
@@ -9,7 +10,7 @@ const router = express.Router();
 router.get("/", async (request, response) => {
     const limit = await request.params.size || 10;
     const offset = await request.params.page || 0;
-    const releaseList = await get_releases_pagination(limit, offset);
+    const releaseList = await get_all_releases_pagination(limit, offset);
     response.send(makeAPIData(releaseList));
 });
 
@@ -42,16 +43,16 @@ export default release_router = router;
 
 /* --------------------------------------------------------------------------------------- */
 
-export async function get_releases_pagination(limit, offset) {
+export async function get_all_releases_pagination(limit, offset) {
     return await select_all_pagination(releases, null, null, null, "desc", limit, offset);
+}
+
+export async function get_all_releases_by_game(gameId) {
+    return await select_all_by_column(releases, "gameId", gameId);
 }
 
 export async function get_release(id) {
     return await select(releases, id);
-}
-
-export async function get_release_by_game(gameId) {
-    return await select_all_by_column(releases, "gameId", gameId);
 }
 
 export async function create_release(releaseData) {
@@ -68,7 +69,7 @@ export async function delete_release(id) {
 
 /* --------------------------------------------------------------------------------------- */
 
-export async function get_releases_and_distributions(limit, offset) {
+export async function get_all_releases_with_distributions_data(limit, offset) {
     
 }
 
@@ -92,5 +93,14 @@ export class ReleaseData {
             releaseDetails.name,
             distributionList
         );
+    }
+
+    static data() {
+        return {
+            id: this.id,
+            gameId: this.gameId,
+            version: this.version,
+            name: this.name
+        }
     }
 }
