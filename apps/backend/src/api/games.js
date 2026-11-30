@@ -26,14 +26,14 @@ router.get("/:id", async (request, response) => {
 });
 
 router.post("/", async (request, response) => {
-    const gameData = await request.body; console.log("create - gameData: ", gameData);
+    const gameData = await request.body;
     const gameDetails = await create_game(gameData);
     // response.send(makeAPIData(gameDetails));
 });
 
 router.put("/:id", async (request, response) => {
     const gameId = await request.params.id;
-    const gameData = await request.body; console.log("update - gameData: ", gameData);
+    const gameData = await request.body;
     const gameDetails = await update_game(gameId, gameData);
     // response.send(makeAPIData(gameDetails));
 });
@@ -110,34 +110,34 @@ export async function get_game_with_releases_distributions_data(id) {
 
 export async function create_game_with_releases_distributions_data(gameData) {
     // check and create game
-    let gameDetails = await create_game(gameData.data());
+    let gameDetails = await create_game(GameData.of(gameData).data());
 
     // check and create/update release
     let releases = await get_all_releases_by_game(gameDetails.id);
-    gameData.releases && gameData.releases.forEach(async (releaseData) => {
+    GameData.of(gameData).releases && GameData.of(gameData).releases.forEach(async (releaseData) => {
         let releaseDetails =
-            releaseData.id ?
-                await update_release(releaseData.id, releaseData.data())
+            ReleaseData.of(releaseData).id ?
+                await update_release(ReleaseData.of(releaseData).id, ReleaseData.of(releaseData).data())
             :
-                await create_release(releaseData.data());
+                await create_release(ReleaseData.of(releaseData).data());
         
         // check and create/update distribution
         let distributions = await get_all_distributions_by_release(releaseDetails.id);
-        releaseData.distributions && releaseData.distributions.forEach(async (distributionData) => {
+        ReleaseData.of(releaseData).distributions && ReleaseData.of(releaseData).distributions.forEach(async (distributionData) => {
             let distributionDetails =
-                distributionData.id ?
-                    await update_distribution(distributionData.id, distributionData.data())
+                DistributionData.of(distributionData).id ?
+                    await update_distribution(DistributionData.of(distributionData).id, DistributionData.of(distributionData).data())
                 :
-                    await create_distribution(distributionData.data());
+                    await create_distribution(DistributionData.of(distributionData).data());
 
             // check and create/update data
             let data = await get_all_data_by_distribution(distributionDetails.id);
-            distributionData.data && distributionData.data.forEach(async (data) => {
+            DistributionData.of(distributionData).data && DistributionData.of(distributionData).data.forEach(async (data) => {
                 let dataDetails =
-                    data.id ?
-                        await update_data(data.id, data)
+                    Data.of(data).id ?
+                        await update_data(Data.of(data).id, Data.of(data).data())
                     :
-                        await create_data(data);
+                        await create_data(Data.of(data).data());
 
                 data.push(dataDetails);
             });
@@ -153,34 +153,34 @@ export async function create_game_with_releases_distributions_data(gameData) {
 
 export async function update_game_with_releases_distributions_data(id, gameData) {
     // check and update game
-    let game = await update_game(id, gameData.data());
+    let gameDetails = await update_game(id, GameData.of(gameData).data());
 
     // check and create/update release
-    let releases = await get_all_releases_by_game(game.id);
-    gameData.releases && gameData.releases.forEach(async (releaseData) => {
+    let releases = await get_all_releases_by_game(gameDetails.id);
+    GameData.of(gameData).releases && GameData.of(gameData).releases.forEach(async (releaseData) => {
         let releaseDetails =
-            releaseData.id ?
-                await update_release(releaseData.id, releaseData)
+            ReleaseData.of(releaseData).id ?
+                await update_release(ReleaseData.of(releaseData).id, ReleaseData.of(releaseData).data())
             :
-                await create_release(releaseData);
+                await create_release(ReleaseData.of(releaseData).data());
         
         // check and create/update distribution
         let distributions = await get_all_distributions_by_release(releaseDetails.id);
-        releaseData.distributions && releaseData.distributions.forEach(async (distributionData) => {
+        ReleaseData.of(releaseData).distributions && ReleaseData.of(releaseData).distributions.forEach(async (distributionData) => {
             let distributionDetails =
-                distributionData.id ?
-                    await update_distribution(distributionData.id, distributionData)
+                DistributionData.of(distributionData).id ?
+                    await update_distribution(DistributionData.of(distributionData).id, DistributionData.of(distributionData).data())
                 :
-                    await create_distribution(distributionData);
+                    await create_distribution(DistributionData.of(distributionData).data());
             
             // check and create/update data
             let data = await get_all_data_by_distribution(distributionDetails.id);
-            distributionData.data && distributionData.data.forEach(async (data) => {
+            DistributionData.of(distributionData).data && DistributionData.of(distributionData).data.forEach(async (data) => {
                 let dataDetails =
-                    data.id ?
-                        await update_data(data.id, data)
+                    Data.of(data).id ?
+                        await update_data(Data.of(data).id, Data.of(data).data())
                     :
-                        await create_data(data);
+                        await create_data(Data.of(data).data());
                 
                 data.push(dataDetails);
             });
