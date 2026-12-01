@@ -74,19 +74,19 @@ export const assets = mysqlTable("assets", {
     background_image: varchar({length: 500}),
     images: json("images"),
     videos: json("videos"),
-    gameId: int("game_id")
+    gameId: int("game_id").references(() => games.id, {onDelete: "cascade"})
 });
 
 export const categories = mysqlTable("categories", {
     id: int().primaryKey().autoincrement(),
     name: varchar({length: 50}),
-    gameId: int("game_id")
+    gameId: int("game_id").references(() => games.id, {onDelete: "cascade"})
 });
 
 export const tags = mysqlTable("tags", {
     id: int().primaryKey().autoincrement(),
     name: varchar({length: 100}),
-    gameId: int("game_id")
+    gameId: int("game_id").references(() => games.id, {onDelete: "cascade"})
 });
 
 // game versions
@@ -94,7 +94,7 @@ export const releases = mysqlTable("releases", {
     id: int().primaryKey().autoincrement(),
     version: varchar({length: 30}),
     name: varchar({length: 50}),
-    gameId: int("game_id")
+    gameId: int("game_id").references(() => games.id, {onDelete: "cascade"})
 });
 
 // content belonging to game versions
@@ -104,7 +104,7 @@ export const distributions = mysqlTable("distributions", {
     runtime: mysqlEnum(["directx", "opengl", "flash", "webgl", "html5", "unity", "java"]),
     distribution_mode: mysqlEnum(["play", "download"]),
     data_mode: mysqlEnum(["url", "file"]),
-    releaseId: int("release_id")
+    releaseId: int("release_id").references(() => releases.id, {onDelete: "cascade"})
 });
 
 // data of content
@@ -113,7 +113,7 @@ export const data = mysqlTable("data", {
     url: varchar({length: 500}),
     file: blob(),
     type: mysqlEnum(["hyperlink", "exe", "app", "swf", "java", "html", "zip"]),
-    distributionId: int("distribution_id")
+    distributionId: int("distribution_id").references(() => distributions.id, {onDelete: "cascade"})
 });
 
 // flash, webgl, html5 for web games from providers | sources that provided games
@@ -125,7 +125,7 @@ export const sources = mysqlTable("sources", {
     distribution_mode: mysqlEnum(["play", "download"]),
     data_mode: mysqlEnum(["url", "file"]),
     permission: mysqlEnum(["approved", "pending", "denied"]),
-    gameId: int("game_id"),
+    gameId: int("game_id").references(() => games.id, {onDelete: "cascade"}),
     providerId: int("provider_id")
 });
 

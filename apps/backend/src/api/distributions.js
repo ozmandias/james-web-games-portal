@@ -72,6 +72,22 @@ export async function get_all_distributions_with_data(limit, offset) {
 
 }
 
+export async function get_distribution_with_data(id) {
+
+}
+
+export async function create_distribution_with_data(distributionData) {
+
+}
+
+export async function update_distribution_with_data(id, distributionData) {
+
+}
+
+export async function delete_distribution_with_data(id) {
+    
+}
+
 /* --------------------------------------------------------------------------------------- */
 
 // for creating/updating distribution
@@ -86,7 +102,7 @@ export class DistributionData {
         this.data = data;
     }
 
-    static of(distributionDetails, dataList=[]) {
+    static of(distributionDetails) {
         return new DistributionData(
             distributionDetails.id,
             distributionDetails.releaseId,
@@ -94,7 +110,7 @@ export class DistributionData {
             distributionDetails.runtime,
             distributionDetails.distributionMode,
             distributionDetails.dataMode,
-            dataList
+            distributionDetails.data
         );
     }
 

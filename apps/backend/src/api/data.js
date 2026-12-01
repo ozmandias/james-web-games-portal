@@ -80,6 +80,16 @@ export class Data {
         this.type = type;
     }
 
+    static of(dataDetails) {
+        return new Data(
+            dataDetails.id,
+            dataDetails.distributionId,
+            dataDetails.url,
+            dataDetails.file,
+            dataDetails.type
+        );
+    }
+
     static data() {
         return {
             id: this.id,

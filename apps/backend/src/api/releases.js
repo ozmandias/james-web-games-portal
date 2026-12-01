@@ -2,7 +2,6 @@ import express, { request } from "express";
 import { releases } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
 import { create_and_select, delete_and_select, select, select_all_pagination, select_all_by_column, update_and_select } from "../../helpers/db_helpers.js";
-import { version } from "react";
 
 let release_router;
 const router = express.Router();
@@ -73,6 +72,22 @@ export async function get_all_releases_with_distributions_data(limit, offset) {
     
 }
 
+export async function get_release_with_distributions_data(id) {
+
+}
+
+export async function create_release_with_distributions_data(releaseData) {
+
+}
+
+export async function update_release_with_distributions_data(id, releaseData) {
+
+}
+
+export async function delete_release_with_distributions_data(id) {
+    
+}
+
 /* --------------------------------------------------------------------------------------- */
 
 // for creating/updating release
@@ -85,13 +100,13 @@ export class ReleaseData {
         this.distributions = distributions;
     }
 
-    static of(releaseDetails, distributionList=[]) {
+    static of(releaseDetails) {
         return new ReleaseData(
             releaseDetails.id,
             releaseDetails.gameId,
             releaseDetails.version,
             releaseDetails.name,
-            distributionList
+            releaseDetails.distributions
         );
     }
 
