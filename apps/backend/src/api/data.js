@@ -90,6 +90,16 @@ export class Data {
         );
     }
 
+    static with_distribution(dataDetails, distributionId) {
+        return new Data(
+            dataDetails.id,
+            distributionId,
+            dataDetails.url,
+            dataDetails.file,
+            dataDetails.type
+        );
+    }
+
     static data() {
         return {
             id: this.id,

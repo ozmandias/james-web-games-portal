@@ -5,7 +5,7 @@ import { create_and_select, delete_and_select, select, select_all_pagination, up
 import db from "../db/database.js";
 import { create_release, ReleaseData, get_all_releases_by_game, update_release } from "./releases.js";
 import { create_distribution, DistributionData, get_all_distributions_by_release, update_distribution } from "./distributions.js";
-import { create_data, get_all_data_by_distribution, update_data } from "./data.js";
+import { create_data, Data, get_all_data_by_distribution, update_data } from "./data.js";
 
 //  Default to creating one api resource url that handles multiple resources rather than multiple api resource url
 
@@ -109,65 +109,73 @@ export async function get_game_with_releases_distributions_data(id) {
 }
 
 export async function create_game_with_releases_distributions_data(gameData) {
+    // must assign parent id to children
     // check and create game
-    let game = await create_game(GameData.of(gameData).data());
+    let gameDetails = await create_game(GameData.of(gameData).data());
 
     // check and create/update release
     gameData.releases && gameData.releases.forEach(async (releaseData) => {
-        releaseData.id ?
-            await update_release(releaseData.id, ReleaseData.of(releaseData).data())
-        :
-            await create_release(ReleaseData.of(releaseData).data());
+        let releaseDetails =
+            releaseData.id ?
+                await update_release(releaseData.id, ReleaseData.with_game(releaseData, gameDetails.id).data())
+            :
+                await create_release(ReleaseData.with_game(releaseData, gameDetails.id).data());
         
         // check and create/update distribution
         releaseData.distributions && releaseData.distributions.forEach(async (distributionData) => {
-            distributionData.id ?
-                await update_distribution(distributionData.id, DistributionData.of(distributionData).data())
-            :
-                await create_distribution(DistributionData.of(distributionData).data());
+            let distributionDetails =
+                distributionData.id ?
+                    await update_distribution(distributionData.id, DistributionData.with_release(distributionData, releaseDetails.id).data())
+                :
+                    await create_distribution(DistributionData.with_release(distributionData, releaseDetails.id).data());
 
             // check and create/update data
             distributionData.data && distributionData.data.forEach(async (data) => {
-                data.id ?
-                    await update_data(data.id, Data.of(data).data())
-                :
-                    await create_data(Data.of(data).data());
+                let dataDetails =
+                    data.id ?
+                        await update_data(data.id, Data.with_distribution(data, distributionDetails.id).data())
+                    :
+                        await create_data(Data.with_distribution(data, distributionDetails.id).data());
             });
         });
     });
 
-    return get_game_with_releases_distributions_data(game.id);
+    return get_game_with_releases_distributions_data(gameDetails.id);
 }
 
 export async function update_game_with_releases_distributions_data(id, gameData) {
+    // must assign parent id to children
     // check and update game
-    let game = await update_game(id, GameData.of(gameData).data());
+    let gameDetails = await update_game(id, GameData.of(gameData).data());
 
     // check and create/update release
     gameData.releases && gameData.releases.forEach(async (releaseData) => {
-        releaseData.id ?
-            await update_release(releaseData.id, ReleaseData.of(releaseData).data())
-        :
-            await create_release(ReleaseData.of(releaseData).data());
+        let releaseDetails =
+            releaseData.id ?
+                await update_release(releaseData.id, ReleaseData.with_game(releaseData, gameDetails.id).data())
+            :
+                await create_release(ReleaseData.with_game(releaseData, gameDetails.id).data());
         
         // check and create/update distribution
         releaseData.distributions && releaseData.distributions.forEach(async (distributionData) => {
-            distributionData.id ?
-                await update_distribution(distributionData.id, DistributionData.of(distributionData).data())
-            :
-                await create_distribution(DistributionData.of(distributionData).data());
+            let distributionDetails =
+                distributionData.id ?
+                    await update_distribution(distributionData.id, DistributionData.with_release(distributionData, releaseDetails.id).data())
+                :
+                    await create_distribution(DistributionData.with_release(distributionData, releaseDetails.id).data());
             
             // check and create/update data
             distributionData.data && distributionData.data.forEach(async (data) => {
-                data.id ?
-                    await update_data(data.id, Data.of(data).data())
-                :
-                    await create_data(Data.of(data).data());
+                let dataDetails =
+                    data.id ?
+                        await update_data(data.id, Data.with_distribution(data, distributionDetails.id).data())
+                    :
+                        await create_data(Data.with_distribution(data, distributionDetails.id).data());
             });
         });
     });
 
-    return get_game_with_releases_distributions_data(game.id);
+    return get_game_with_releases_distributions_data(gameDetails.id);
 }
 
 export async function delete_game_with_releases_distributions_data(id) {
@@ -201,6 +209,19 @@ export class GameData {
             gameDetails.create_datetime,
             gameDetails.update_datetime,
             gameDetails.releases
+        );
+    }
+
+    static with_releases(gameDetails, releases) {
+        return new GameData(
+            gameDetails.id,
+            gameDetails.name,
+            gameDetails.description,
+            gameDetails.controls,
+            gameDetails.active,
+            gameDetails.create_datetime,
+            gameDetails.update_datetime,
+            releases
         );
     }
 

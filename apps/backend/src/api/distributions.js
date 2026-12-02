@@ -114,6 +114,18 @@ export class DistributionData {
         );
     }
 
+    static with_release(distributionDetails, releaseId) {
+        return new DistributionData(
+            distributionDetails.id,
+            releaseId,
+            distributionDetails.platform,
+            distributionDetails.runtime,
+            distributionDetails.distributionMode,
+            distributionDetails.dataMode,
+            distributionDetails.data
+        );
+    }
+
     static data() {
         return {
             id: this.id,

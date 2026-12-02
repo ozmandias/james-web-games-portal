@@ -110,6 +110,16 @@ export class ReleaseData {
         );
     }
 
+    static with_game(releaseDetails, gameId) {
+        return new ReleaseData(
+            releaseDetails.id,
+            gameId,
+            releaseDetails.version,
+            releaseDetails.name,
+            releaseDetails.distributions
+        );
+    }
+
     static data() {
         return {
             id: this.id,
