@@ -92,7 +92,7 @@ export async function delete_release_with_distributions_data(id) {
 
 // for creating/updating release
 export class ReleaseData {
-    constructor(id, gameId, version, name, distributions) {
+    constructor({id, gameId, version, name, distributions} = {}) {
         this.id = id;
         this.gameId = gameId;
         this.version = version;
@@ -101,31 +101,15 @@ export class ReleaseData {
     }
 
     static of(releaseDetails) {
-        return new ReleaseData(
-            releaseDetails.id,
-            releaseDetails.gameId,
-            releaseDetails.version,
-            releaseDetails.name,
-            releaseDetails.distributions
-        );
+        return new ReleaseData(releaseDetails);
     }
 
     static with_game(releaseDetails, gameId) {
-        return new ReleaseData(
-            releaseDetails.id,
-            gameId,
-            releaseDetails.version,
-            releaseDetails.name,
-            releaseDetails.distributions
-        );
+        return new ReleaseData({...releaseDetails, gameId});
     }
 
-    static data() {
-        return {
-            id: this.id,
-            gameId: this.gameId,
-            version: this.version,
-            name: this.name
-        }
+    to_release() {
+        const {distributions, ...release} = this;
+        return release;
     }
 }

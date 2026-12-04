@@ -72,7 +72,7 @@ export async function delete_data(id) {
 
 // for creating/updating data
 export class Data {
-    constructor(id, distributionId, url, file, type) {
+    constructor({id, distributionId, url, file, type}) {
         this.id = id;
         this.distributionId = distributionId;
         this.url = url;
@@ -81,32 +81,14 @@ export class Data {
     }
 
     static of(dataDetails) {
-        return new Data(
-            dataDetails.id,
-            dataDetails.distributionId,
-            dataDetails.url,
-            dataDetails.file,
-            dataDetails.type
-        );
+        return new Data(dataDetails);
     }
 
     static with_distribution(dataDetails, distributionId) {
-        return new Data(
-            dataDetails.id,
-            distributionId,
-            dataDetails.url,
-            dataDetails.file,
-            dataDetails.type
-        );
+        return new Data({...dataDetails, distributionId});
     }
 
-    static data() {
-        return {
-            id: this.id,
-            distributionId: this.distributionId,
-            url: this.url,
-            file: this.file,
-            type: this.type
-        };
+    to_data() {
+        return this;
     }
 }

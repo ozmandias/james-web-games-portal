@@ -111,71 +111,71 @@ export async function get_game_with_releases_distributions_data(id) {
 export async function create_game_with_releases_distributions_data(gameData) {
     // must assign parent id to children
     // check and create game
-    let gameDetails = await create_game(GameData.of(gameData).data());
+    let gameDetails = await create_game(GameData.of(gameData).to_game());
 
     // check and create/update release
     gameData.releases && gameData.releases.forEach(async (releaseData) => {
         let releaseDetails =
             releaseData.id ?
-                await update_release(releaseData.id, ReleaseData.with_game(releaseData, gameDetails.id).data())
+                await update_release(releaseData.id, ReleaseData.with_game(releaseData, gameDetails.id).to_release())
             :
-                await create_release(ReleaseData.with_game(releaseData, gameDetails.id).data());
+                await create_release(ReleaseData.with_game(releaseData, gameDetails.id).to_release());
         
         // check and create/update distribution
         releaseData.distributions && releaseData.distributions.forEach(async (distributionData) => {
             let distributionDetails =
                 distributionData.id ?
-                    await update_distribution(distributionData.id, DistributionData.with_release(distributionData, releaseDetails.id).data())
+                    await update_distribution(distributionData.id, DistributionData.with_release(distributionData, releaseDetails.id).to_distribution())
                 :
-                    await create_distribution(DistributionData.with_release(distributionData, releaseDetails.id).data());
+                    await create_distribution(DistributionData.with_release(distributionData, releaseDetails.id).to_distribution());
 
             // check and create/update data
             distributionData.data && distributionData.data.forEach(async (data) => {
                 let dataDetails =
                     data.id ?
-                        await update_data(data.id, Data.with_distribution(data, distributionDetails.id).data())
+                        await update_data(data.id, Data.with_distribution(data, distributionDetails.id).to_data())
                     :
-                        await create_data(Data.with_distribution(data, distributionDetails.id).data());
+                        await create_data(Data.with_distribution(data, distributionDetails.id).to_data());
             });
         });
     });
 
-    return get_game_with_releases_distributions_data(gameDetails.id);
+    return await get_game_with_releases_distributions_data(gameDetails.id);
 }
 
 export async function update_game_with_releases_distributions_data(id, gameData) {
     // must assign parent id to children
     // check and update game
-    let gameDetails = await update_game(id, GameData.of(gameData).data());
+    let gameDetails = await update_game(id, GameData.of(gameData).to_game());
 
     // check and create/update release
     gameData.releases && gameData.releases.forEach(async (releaseData) => {
         let releaseDetails =
             releaseData.id ?
-                await update_release(releaseData.id, ReleaseData.with_game(releaseData, gameDetails.id).data())
+                await update_release(releaseData.id, ReleaseData.with_game(releaseData, gameDetails.id).to_release())
             :
-                await create_release(ReleaseData.with_game(releaseData, gameDetails.id).data());
+                await create_release(ReleaseData.with_game(releaseData, gameDetails.id).to_release());
         
         // check and create/update distribution
         releaseData.distributions && releaseData.distributions.forEach(async (distributionData) => {
             let distributionDetails =
                 distributionData.id ?
-                    await update_distribution(distributionData.id, DistributionData.with_release(distributionData, releaseDetails.id).data())
+                    await update_distribution(distributionData.id, DistributionData.with_release(distributionData, releaseDetails.id).to_distribution())
                 :
-                    await create_distribution(DistributionData.with_release(distributionData, releaseDetails.id).data());
+                    await create_distribution(DistributionData.with_release(distributionData, releaseDetails.id).to_distribution());
             
             // check and create/update data
             distributionData.data && distributionData.data.forEach(async (data) => {
                 let dataDetails =
                     data.id ?
-                        await update_data(data.id, Data.with_distribution(data, distributionDetails.id).data())
+                        await update_data(data.id, Data.with_distribution(data, distributionDetails.id).to_data())
                     :
-                        await create_data(Data.with_distribution(data, distributionDetails.id).data());
+                        await create_data(Data.with_distribution(data, distributionDetails.id).to_data());
             });
         });
     });
 
-    return get_game_with_releases_distributions_data(gameDetails.id);
+    return await get_game_with_releases_distributions_data(gameDetails.id);
 }
 
 export async function delete_game_with_releases_distributions_data(id) {
@@ -188,52 +188,27 @@ export async function delete_game_with_releases_distributions_data(id) {
 
 // for creating/updating game
 export class GameData {
-    constructor(id, name, description, controls,  active, create_datetime, update_datetime, releases) {
+    constructor({id, name, description, controls,  active, createDatetime, updateDatetime, releases} = {}) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.controls = controls;
         this.active = active;
-        this.create_datetime = create_datetime;
-        this.update_datetime = update_datetime;
+        this.createDatetime = createDatetime;
+        this.updateDatetime = updateDatetime;
         this.releases = releases;
     }
 
     static of(gameDetails) {
-        return new GameData(
-            gameDetails.id,
-            gameDetails.name,
-            gameDetails.description,
-            gameDetails.controls,
-            gameDetails.active,
-            gameDetails.create_datetime,
-            gameDetails.update_datetime,
-            gameDetails.releases
-        );
+        return new GameData(gameDetails);
     }
 
     static with_releases(gameDetails, releases) {
-        return new GameData(
-            gameDetails.id,
-            gameDetails.name,
-            gameDetails.description,
-            gameDetails.controls,
-            gameDetails.active,
-            gameDetails.create_datetime,
-            gameDetails.update_datetime,
-            releases
-        );
+        return new GameData({...gameDetails, releases});
     }
 
-    static data() {
-        return {
-            id: this.id,
-            name: this.name,
-            description: this.description,
-            controls: this.controls,
-            active: this.active,
-            create_datetime: this.create_datetime,
-            update_datetime: this.update_datetime
-        };
+    to_game() {
+        const {releases, ...game} = this;
+        return game;
     }
 }

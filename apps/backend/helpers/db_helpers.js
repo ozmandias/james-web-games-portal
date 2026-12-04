@@ -94,7 +94,7 @@ export async function update_and_select(table, id, data) {
     return await db.update(table).set(data).where(eq(table.id, id)).then(async (data) => {
         const updateData = data[0];
         let dataDetails = null;
-        if (updateData.affectedRows > 0 && updateData.changedRows > 0) {
+        if (updateData.affectedRows > 0 /*&& updateData.changedRows > 0*/) {
             dataDetails = await db.select().from(table).where(eq(table.id, id)).then((data) => { return data[0] });
         }
         return dataDetails;
@@ -115,7 +115,7 @@ export async function delete_and_select(table, id) {
     return db.delete(table).where(eq(table.id, id)).then((data) => { 
         const deleteData = data[0];
         let dataDetails = null;
-        if (deleteData.affectedRows > 0 && deleteData.insertId == 0 && deleteData.changedRows == 0) {
+        if (deleteData.affectedRows > 0 && deleteData.insertId == 0 /*&& deleteData.changedRows == 0*/) {
             dataDetails = selectData;
         }
         return dataDetails;

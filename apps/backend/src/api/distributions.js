@@ -92,7 +92,7 @@ export async function delete_distribution_with_data(id) {
 
 // for creating/updating distribution
 export class DistributionData {
-    constructor(id, releaseId, platform, runtime, distributionMode, dataMode, data) {
+    constructor({id, releaseId, platform, runtime, distributionMode, dataMode, data} = {}) {
         this.id = id;
         this.releaseId = releaseId;
         this.platform = platform;
@@ -103,37 +103,15 @@ export class DistributionData {
     }
 
     static of(distributionDetails) {
-        return new DistributionData(
-            distributionDetails.id,
-            distributionDetails.releaseId,
-            distributionDetails.platform,
-            distributionDetails.runtime,
-            distributionDetails.distributionMode,
-            distributionDetails.dataMode,
-            distributionDetails.data
-        );
+        return new DistributionData(distributionDetails);
     }
 
     static with_release(distributionDetails, releaseId) {
-        return new DistributionData(
-            distributionDetails.id,
-            releaseId,
-            distributionDetails.platform,
-            distributionDetails.runtime,
-            distributionDetails.distributionMode,
-            distributionDetails.dataMode,
-            distributionDetails.data
-        );
+        return new DistributionData({...distributionDetails, releaseId});
     }
 
-    static data() {
-        return {
-            id: this.id,
-            releaseId: this.releaseId,
-            platform: this.platform,
-            runtime: this.runtime,
-            distributionMode: this.distributionMode,
-            dataMode: this.dataMode
-        }
+    to_distribution() {
+        const {data, ...distribution} = this;
+        return distribution;
     }
 }

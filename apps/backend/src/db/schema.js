@@ -3,6 +3,8 @@ import { boolean, datetime, int, mysqlTable, varchar, json, float, blob, mysqlEn
 
 // Default to creating new tables rather than using enums.
 
+// Use _ case
+
 /* --------------------------------------------------------------------------------------- */
 // User
 /* --------------------------------------------------------------------------------------- */
@@ -17,8 +19,8 @@ export const users = mysqlTable("users", {
     password: varchar({length: 255}).notNull(),
     address: varchar({length: 255}),
     active: boolean().notNull(),
-    create_datetime: datetime(),
-    update_datetime: datetime()
+    createDatetime: datetime("create_datetime"),
+    updateDatetime: datetime("update_datetime")
 });
 
 export const admins = mysqlTable("admins", {
@@ -33,8 +35,8 @@ export const developers = mysqlTable("developers", {
 
 export const media = mysqlTable("media", {
     id: int().primaryKey().autoincrement(),
-    profile_image: varchar({length: 500}),
-    background_image: varchar({length: 500}),
+    profileImage: varchar("profile_image", {length: 500}),
+    backgroundImage: varchar("background_image", {length: 500}),
     images: json("images"),
     videos: json("videos"),
     type: mysqlEnum(["user", "developer", "admin", "provider"]),
@@ -64,14 +66,14 @@ export const games = mysqlTable("games", {
     description: varchar({length: 500}),
     controls: varchar({length: 500}),
     active: boolean().notNull(),
-    create_datetime: datetime(),
-    update_datetime: datetime()
+    createDatetime: datetime("create_datetime"),
+    updateDatetime: datetime("update_datetime")
 });
 
 export const assets = mysqlTable("assets", {
     int: int().primaryKey().autoincrement(),
-    profile_image: varchar({length: 500}),
-    background_image: varchar({length: 500}),
+    profileImage: varchar("profile_image", {length: 500}),
+    backgroundImage: varchar("background_image", {length: 500}),
     images: json("images"),
     videos: json("videos"),
     gameId: int("game_id").references(() => games.id, {onDelete: "cascade"})
@@ -100,10 +102,10 @@ export const releases = mysqlTable("releases", {
 // content belonging to game versions
 export const distributions = mysqlTable("distributions", {
     id: int().primaryKey().autoincrement(),
-    platform: mysqlEnum(["pc, console, web, mobile, java"]),
+    platform: mysqlEnum(["pc", "console", "web", "mobile", "java"]),
     runtime: mysqlEnum(["directx", "opengl", "flash", "webgl", "html5", "unity", "java"]),
-    distribution_mode: mysqlEnum(["play", "download"]),
-    data_mode: mysqlEnum(["url", "file"]),
+    distributionMode: mysqlEnum("distribution_mode", ["play", "download"]),
+    dataMode: mysqlEnum("data_mode", ["url", "file"]),
     releaseId: int("release_id").references(() => releases.id, {onDelete: "cascade"})
 });
 
@@ -120,10 +122,10 @@ export const data = mysqlTable("data", {
 export const sources = mysqlTable("sources", {
     id: int().primaryKey().autoincrement(),
     developer: varchar({length: 255}),
-    platform: mysqlEnum(["pc, console, web, mobile, java"]),
+    platform: mysqlEnum(["pc", "console", "web", "mobile", "java"]),
     runtime: mysqlEnum(["directx", "opengl", "flash", "webgl", "html5", "unity", "java"]),
-    distribution_mode: mysqlEnum(["play", "download"]),
-    data_mode: mysqlEnum(["url", "file"]),
+    distributionMode: mysqlEnum("distribution_mode", ["play", "download"]),
+    dataMode: mysqlEnum("data_mode", ["url", "file"]),
     permission: mysqlEnum(["approved", "pending", "denied"]),
     gameId: int("game_id").references(() => games.id, {onDelete: "cascade"}),
     providerId: int("provider_id")
@@ -133,7 +135,7 @@ export const sources = mysqlTable("sources", {
 export const providers = mysqlTable("providers", {
     id: int().primaryKey().autoincrement(),
     name: varchar({length: 255}).notNull(),
-    home_page: varchar({length: 500})
+    homePage: varchar("home_page", {length: 500})
 });
 
 // Not used yet // pc, console, web - mostly web
