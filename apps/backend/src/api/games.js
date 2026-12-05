@@ -1,7 +1,7 @@
 import express, { request } from "express";
 import { games, releases, distributions, data} from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, exist_by_column, select, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
 import db from "../db/database.js";
 import { create_release, ReleaseData, get_all_releases_by_game, update_release } from "./releases.js";
 import { create_distribution, DistributionData, get_all_distributions_by_release, update_distribution } from "./distributions.js";
@@ -67,6 +67,14 @@ export async function update_game(id, gameData) {
 
 export async function delete_game(id) {
     return await delete_and_select(games, id);
+}
+
+export async function exist_by({id, name, description, controls, active, createDatetime, updateDatetime} = {}) {
+    
+}
+
+export async function exist_by_name(name) {
+    return await exist_by_column(games, "name", "equal", name);
 }
 
 /* --------------------------------------------------------------------------------------- */

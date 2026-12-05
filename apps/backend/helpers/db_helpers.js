@@ -18,18 +18,18 @@ class PaginationData extends Pagination {
     }
 }
 
-export async function select_all_pagination(table, filter, condition, value, order, limit, offset) {
+export async function select_all_pagination(table, column, condition, value, order, limit, offset) {
     return db.select()
         .from(table)
         .where(
-            filter && condition && value ?
-                condition == "equal" ? eq(table[filter], value)
-                : condition == "like" ? like(table[filter], value)
-                : condition == "greater than" ? gt(table[filter], value)
-                : condition == "greater than or equal" ? gte(table[filter], value)
-                : condition == "less than" ? lt(table[filter], value)
-                : condition == "less than or equal" ? lte(table[filter], value)
-                : ne(table[filter], value)
+            column && condition && value ?
+                condition == "equal" ? eq(table[column], value)
+                : condition == "like" ? like(table[column], value)
+                : condition == "greater than" ? gt(table[column], value)
+                : condition == "greater than or equal" ? gte(table[column], value)
+                : condition == "less than" ? lt(table[column], value)
+                : condition == "less than or equal" ? lte(table[column], value)
+                : ne(table[column], value)
             : undefined
         )
         .orderBy(
@@ -74,7 +74,7 @@ export async function create_and_select(table, data) {
     return await db.insert(table).values(data).then(async (data) => {
         const createData = data[0];
         let dataDetails = null;
-        if (createData.affectedRows > 0 && createData.insertId != 0) {
+        if(createData.affectedRows > 0 && createData.insertId != 0) {
             dataDetails = await db.select().from(table).where(eq(table.id, createData.insertId)).then((data) => { return data[0] });
         }
         return dataDetails;
@@ -94,7 +94,7 @@ export async function update_and_select(table, id, data) {
     return await db.update(table).set(data).where(eq(table.id, id)).then(async (data) => {
         const updateData = data[0];
         let dataDetails = null;
-        if (updateData.affectedRows > 0 /*&& updateData.changedRows > 0*/) {
+        if(updateData.affectedRows > 0 /*&& updateData.changedRows > 0*/) {
             dataDetails = await db.select().from(table).where(eq(table.id, id)).then((data) => { return data[0] });
         }
         return dataDetails;
@@ -115,7 +115,7 @@ export async function delete_and_select(table, id) {
     return db.delete(table).where(eq(table.id, id)).then((data) => { 
         const deleteData = data[0];
         let dataDetails = null;
-        if (deleteData.affectedRows > 0 && deleteData.insertId == 0 /*&& deleteData.changedRows == 0*/) {
+        if(deleteData.affectedRows > 0 && deleteData.insertId == 0 /*&& deleteData.changedRows == 0*/) {
             dataDetails = selectData;
         }
         return dataDetails;
@@ -132,14 +132,56 @@ export async function exist_by_id(table, id) {
     });
 }
 
-export async function exist_by_column(table, column, value) {
-    return await db.select().from(table).where(eq(table[column], value)).then((data) => {
+export async function exist_by_column(table, column, condition, value) {
+    return await db.select()
+        .from(table)
+        .where(
+            column && condition && value ?
+                condition == "equal" ? eq(table[column], value)
+                : condition == "like" ? like(table[column], value)
+                : condition == "greater than" ? gt(table[column], value)
+                : condition == "greater than or equal" ? gte(table[column], value)
+                : condition == "less than" ? lt(table[column], value)
+                : condition == "less than or equal" ? lte(table[column], value)
+                : ne(table[column], value)
+            : undefined
+        )
+        .then((data) => {
         let dataExists = false;
-        if(Array.isArray(data) && data.length > 0) {
-            dataExists = true;
-        }
-        return dataExists;
-    });
+            if(Array.isArray(data) && data.length > 0) {
+                dataExists = true;
+            }
+            return dataExists;
+        });
+}
+
+export async function exist_by_multiple_columns(table, columns=[], conditions=[], values=[]) {
+    if(columns.length != conditions.length && columns.length != values.length) return;
+    let dataExists = [];
+    let resultCount = columns.length;
+    for(let i = 0; i < columns.length; i = i + 1) {
+        let exists = false;
+        await db.select()
+        .from(table)
+        .where(
+            columns[i] && conditions[i] && values[i] ?
+                conditions[i] == "equal" ? eq(table[columns[i]], values[i])
+                : conditions[i] == "like" ? like(table[columns[i]], values[i])
+                : conditions[i] == "greater than" ? gt(table[columns[i]], values[i])
+                : conditions[i] == "greater than or equal" ? gte(table[columns[i]], values[i])
+                : conditions[i] == "less than" ? lt(table[columns[i]], values[i])
+                : conditions[i] == "less than or equal" ? lte(table[columns[i]], values[i])
+                : ne(table[columns[i]], values[i])
+            : undefined
+        )
+        .then((data) => {
+            if(Array.isArray(data) && data.length > 0) {
+                exists = true;
+            }
+        })
+        dataExists.push(exists);
+    }
+    return dataExists.filter((result) => result === true).length === resultCount;
 }
 
 export async function makePaginationData(data) {

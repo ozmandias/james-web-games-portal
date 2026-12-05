@@ -1,7 +1,7 @@
 import express, { request } from "express";
 import { releases } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_all_pagination, select_all_by_column, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, select, select_all_pagination, select_all_by_column, update_and_select, exist_by_column, exist_by_multiple_columns } from "../../helpers/db_helpers.js";
 
 let release_router;
 const router = express.Router();
@@ -64,6 +64,19 @@ export async function update_release(id, releaseData) {
 
 export async function delete_release(id) {    
     return await delete_and_select(releases, id);
+}
+
+export async function exist_by_gameId(gameId) {
+    return await exist_by_column(releases, "gameId", "equal", gameId);
+}
+
+export async function exist_by_gameId_version(gameId, version) {
+    return await exist_by_multiple_columns(
+        releases,
+        ["gameId", "version"],
+        ["equal", "equal"],
+        [gameId, version]
+    );
 }
 
 /* --------------------------------------------------------------------------------------- */

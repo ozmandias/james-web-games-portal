@@ -1,7 +1,7 @@
 import express, { request } from "express";
 import { distributions } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_all_by_column, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, exist_by_column, exist_by_multiple_columns, select, select_all_by_column, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
 
 let distribution_router;
 const router = express.Router();
@@ -64,6 +64,25 @@ export async function update_distribution(id, distributionData) {
 
 export async function delete_distribution(id) {    
     return await delete_and_select(distributions, id);
+}
+
+export async function exist_by_releaseId(releaseId) {
+    return await exist_by_column(distributions, "releaseId", "equal", releaseId);
+}
+
+export async function exist_by_releaseId_platform_runtime_distributionMode_dataMode(
+    releaseId,
+    platform,
+    runtime,
+    distributionMode,
+    dataMode
+) {
+    return await exist_by_multiple_columns(
+        distributions,
+        ["releaseId", "platform", "runtime", "distributionMode", "dataMode"],
+        ["equal", "equal", "equal", "equal", "equal"],
+        [releaseId, platform, runtime, distributionMode, dataMode]
+    );
 }
 
 /* --------------------------------------------------------------------------------------- */

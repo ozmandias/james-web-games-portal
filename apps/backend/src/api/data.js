@@ -1,7 +1,7 @@
 import express, { request } from "express";
 import { data } from "../db/schema.js";
 import { makeAPIData } from "../../helpers/api_helpers.js";
-import { create_and_select, delete_and_select, select, select_all_by_column, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
+import { create_and_select, delete_and_select, exist_by_column, exist_by_multiple_columns, select, select_all_by_column, select_all_pagination, update_and_select } from "../../helpers/db_helpers.js";
 
 let data_router;
 const router = express.Router();
@@ -64,6 +64,19 @@ export async function update_data(id, updateData) {
 
 export async function delete_data(id) {
     return await delete_and_select(data, id);
+}
+
+export async function exist_by_distributionId(distributionId) {
+    return await exist_by_column(data, "distributionId", "equal", distributionId);
+}
+
+export async function exist_by_distributionId_type(distributionId, type) {
+    return await exist_by_multiple_columns(
+        data,
+        ["distributionId", "type"],
+        ["equal", "equal"],
+        [distributionId, type]
+    );
 }
 
 /* --------------------------------------------------------------------------------------- */
