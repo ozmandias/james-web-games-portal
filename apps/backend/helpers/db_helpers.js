@@ -156,32 +156,49 @@ export async function exist_by_column(table, column, condition, value) {
 }
 
 export async function exist_by_multiple_columns(table, columns=[], conditions=[], values=[]) {
-    if(columns.length != conditions.length && columns.length != values.length) return;
-    let dataExists = [];
-    let resultCount = columns.length;
-    for(let i = 0; i < columns.length; i = i + 1) {
-        let exists = false;
-        await db.select()
-        .from(table)
-        .where(
-            columns[i] && conditions[i] && values[i] ?
-                conditions[i] == "equal" ? eq(table[columns[i]], values[i])
-                : conditions[i] == "like" ? like(table[columns[i]], values[i])
-                : conditions[i] == "greater than" ? gt(table[columns[i]], values[i])
-                : conditions[i] == "greater than or equal" ? gte(table[columns[i]], values[i])
-                : conditions[i] == "less than" ? lt(table[columns[i]], values[i])
-                : conditions[i] == "less than or equal" ? lte(table[columns[i]], values[i])
-                : ne(table[columns[i]], values[i])
-            : undefined
-        )
-        .then((data) => {
-            if(Array.isArray(data) && data.length > 0) {
-                exists = true;
-            }
-        })
-        dataExists.push(exists);
+    if(
+        !Array.isArray(columns) ||
+        !Array.isArray(conditions) ||
+        !Array.isArray(values) ||
+        columns.length == 0 ||
+        columns.length != conditions.length ||
+        columns.length != values.length
+    ) {
+        return false;
     }
-    return dataExists.filter((result) => result === true).length === resultCount;
+    
+    const operators = {
+        "equal": eq,
+        "like": like,
+        "greater than": gt,
+        "greater than or equal": gte,
+        "less than": lt,
+        "less than or equal": lte,
+        "not equal": ne,
+    };
+
+    const filters = columns.map((column, i) => {
+        const operator = operators[conditions[i]];
+        const columnRef = table[column];
+
+        if (!columnRef || !operator) {
+            return null;
+        }
+
+        return operator(columnRef, values[i]);
+    });
+
+    if (filters.some((filter) => filter === null)) {
+        return false;
+    }
+
+    const rows = await db
+        .select({ id: table.id })
+        .from(table)
+        .where(and(...filters))
+        .limit(1);
+
+    return rows.length > 0;
 }
 
 export async function makePaginationData(data) {
